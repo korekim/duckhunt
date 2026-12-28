@@ -11,34 +11,70 @@ import com.korekim.duckhunt.data.PrefsManager
 
 class SettingsActivity : AppCompatActivity() {
 
+    private lateinit var prefsManager: PrefsManager
+    private lateinit var tvQueryCount: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
-        val toolbar = findViewById<Toolbar>(R.id.toolbarLog)
+        val toolbar = findViewById<Toolbar>(R.id.toolbarSettings)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        val prefsManager = PrefsManager(this)
+        prefsManager = PrefsManager(this)
 
-        val etOuter    = findViewById<EditText>(R.id.etOuter)
-        val etWarning  = findViewById<EditText>(R.id.etWarning)
+        val etOuter = findViewById<EditText>(R.id.etOuter)
+        val etWarning = findViewById<EditText>(R.id.etWarning)
         val etCritical = findViewById<EditText>(R.id.etCritical)
-        val btnSave    = findViewById<Button>(R.id.btnSave)
-        val tvQueryCount = findViewById<TextView>(R.id.tvQueryCountSettings)
+        val btnSave = findViewById<Button>(R.id.btnSave)
+        tvQueryCount = findViewById(R.id.tvQueryCountSettings)
 
         etOuter.setText(prefsManager.alertOuter.toString())
         etWarning.setText(prefsManager.alertWarning.toString())
         etCritical.setText(prefsManager.alertCritical.toString())
 
-        tvQueryCount.text = "Overpass API Queries today: ${prefsManager.getQueryCountForToday()} / 10000"
+        refreshQueryCount()
 
         btnSave.setOnClickListener {
-            prefsManager.alertOuter   = etOuter.text.toString().toIntOrNull() ?: 950
-            prefsManager.alertWarning = etWarning.text.toString().toIntOrNull() ?: 300
-            prefsManager.alertCritical = etCritical.text.toString().toIntOrNull() ?: 150
-            finish()
+            etOuter.error = null
+            etWarning.error = null
+            etCritical.error = null
+
+            val outer = etOuter.text.toString().trim().toIntOrNull()
+            val warning = etWarning.text.toString().trim().toIntOrNull()
+            val critical = etCritical.text.toString().trim().toIntOrNull()
+
+            when (val result = PrefsManager.validateThresholds(outer, warning, critical)) {
+                is PrefsManager.ThresholdValidationResult.Valid -> {
+                    prefsManager.alertOuter = result.outer
+                    prefsManager.alertWarning = result.warning
+                    prefsManager.alertCritical = result.critical
+                    finish()
+                }
+                is PrefsManager.ThresholdValidationResult.Invalid -> {
+                    val target = when (result.field) {
+                        PrefsManager.Field.OUTER -> etOuter
+                        PrefsManager.Field.WARNING -> etWarning
+                        PrefsManager.Field.CRITICAL -> etCritical
+                    }
+                    target.error = result.message
+                    target.requestFocus()
+                }
+            }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshQueryCount()
+    }
+
+    private fun refreshQueryCount() {
+        tvQueryCount.text = getString(
+            R.string.overpass_queries_today_format,
+            prefsManager.getQueryCountForToday()
+        )
     }
 
     override fun onSupportNavigateUp(): Boolean {

@@ -9,7 +9,18 @@
         android:id="@+id/toolbarLog"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"/>
+        android:background="?attr/colorSurface" />
+
+    <TextView
+        android:id="@+id/tvEmptyLog"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="@string/log_empty"
+        android:textSize="16sp"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvLog"
@@ -18,13 +29,13 @@
         android:layout_weight="1"
         android:paddingHorizontal="24dp"
         android:paddingTop="16dp"
-        android:clipToPadding="false"/>
+        android:clipToPadding="false" />
 
     <Button
         android:id="@+id/btnClearLog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="24dp"
-        android:text="Clear Log"/>
+        android:text="@string/log_clear" />
 
 </LinearLayout>

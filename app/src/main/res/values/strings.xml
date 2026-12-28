@@ -1,3 +1,18 @@
 <resources>
-    <string name="app_name">duckhunt</string>
+    <string name="app_name">DuckHunt</string>
+    <string name="title_settings">Settings</string>
+    <string name="title_log">Encounter Log</string>
+    <string name="status_scanning">Scanning for surveillance devices…</string>
+    <string name="nearest_device_format">Nearest: %1$s</string>
+    <string name="settings_alert_distances">Alert Distances</string>
+    <string name="settings_outer_label">Outer alert (ft)</string>
+    <string name="settings_warning_label">Warning alert (ft)</string>
+    <string name="settings_critical_label">Critical alert (ft)</string>
+    <string name="settings_save">Save</string>
+    <string name="overpass_queries_today_format">Overpass API Queries today: %1$d / 10000</string>
+    <string name="log_empty">No surveillance encounters logged yet.</string>
+    <string name="log_clear">Clear Log</string>
+    <string name="cd_toggle_power">Toggle scanning power</string>
+    <string name="cd_start_scanning">Start scanning</string>
+    <string name="cd_direction_arrow">Direction to nearest surveillance device</string>
 </resources>

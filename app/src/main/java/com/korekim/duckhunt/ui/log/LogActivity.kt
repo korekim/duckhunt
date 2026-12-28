@@ -1,7 +1,9 @@
 package com.korekim.duckhunt.ui.log
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
@@ -15,6 +17,8 @@ class LogActivity : AppCompatActivity() {
 
     private lateinit var prefsManager: PrefsManager
     private lateinit var rvLog: RecyclerView
+    private lateinit var tvEmptyLog: TextView
+    private lateinit var btnClearLog: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,43 +31,36 @@ class LogActivity : AppCompatActivity() {
         prefsManager = PrefsManager(this)
 
         rvLog = findViewById(R.id.rvLog)
+        tvEmptyLog = findViewById(R.id.tvEmptyLog)
+        btnClearLog = findViewById(R.id.btnClearLog)
         rvLog.layoutManager = LinearLayoutManager(this)
 
-        loadLog()
-
-        findViewById<Button>(R.id.btnClearLog).setOnClickListener {
+        btnClearLog.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Clear Log")
                 .setMessage("Are you sure you want to clear all log entries?")
                 .setPositiveButton("Clear") { _, _ ->
                     prefsManager.clearCameraLog()
-                    ProximityService.lastLoggedNodeId = -1L
-                    rvLog.adapter = LogAdapter(emptyList())
+                    ProximityService.clearLoggedNodes()
+                    loadLog()
                 }
                 .setNegativeButton("Cancel", null)
                 .show()
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        loadLog()
+    }
+
     private fun loadLog() {
-        val raw = prefsManager.getCameraLog()
-        val entries = if (raw.isEmpty()) emptyList() else {
-            raw.split("\n").mapNotNull { line ->
-                val parts = line.split("|")
-                if (parts.size >= 4) {
-                    try {
-                        LogEntry(
-                            timestamp = parts[0],
-                            label = parts[1],
-                            lat = parts[2].toDouble(),
-                            lon = parts[3].toDouble(),
-                            tags = if (parts.size >= 5) parts[4] else ""
-                        )
-                    } catch (e: Exception) { null }
-                } else null
-            }
-        }
+        val entries = prefsManager.getLogEntries()
         rvLog.adapter = LogAdapter(entries)
+        val isEmpty = entries.isEmpty()
+        tvEmptyLog.visibility = if (isEmpty) View.VISIBLE else View.GONE
+        rvLog.visibility = if (isEmpty) View.GONE else View.VISIBLE
+        btnClearLog.isEnabled = !isEmpty
     }
 
     override fun onSupportNavigateUp(): Boolean {

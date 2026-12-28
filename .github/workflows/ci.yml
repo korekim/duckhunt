@@ -24,5 +24,8 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
+      - name: Run MCP server tests
+        run: python3 -m unittest discover -s mcp -v
+
       - name: Build debug APK
         run: ./gradlew assembleDebug
